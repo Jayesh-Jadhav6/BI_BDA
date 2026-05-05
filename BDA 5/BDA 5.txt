@@ -1,0 +1,80 @@
+🔹 1. Load Data
+Steps:
+Open Microsoft Power BI
+Click Home → Get Data → Excel
+Select your file
+Click Load
+
+👉 Your columns will appear:
+Name, Gender, Age, Section, Science, English, History, Maths
+
+🔹 2. Data Preparation (Important Step)
+➤ Create Total Marks (Calculated Column)
+
+👉 Click Modeling → New Column
+
+Total = [Science] + [English] + [History] + [Maths]
+➤ Create Average Marks
+Average = ([Science] + [English] + [History] + [Maths]) / 4
+🔹 3. Create Visualizations
+📊 1. Bar Chart (Section vs Average Marks)
+
+Steps:
+
+Select Bar Chart
+Drag:
+Section → Axis
+Average → Values
+
+👉 Shows which section performs best
+
+🥧 2. Pie Chart (Gender Distribution)
+
+Steps:
+
+Select Pie Chart
+Drag:
+Gender → Legend
+Name → Values (Count)
+
+👉 Shows Male vs Female ratio
+
+📈 3. Line Chart (Student Performance Trend)
+
+Steps:
+
+Select Line Chart
+Drag:
+Name → Axis
+Total → Values
+
+👉 Shows performance comparison
+
+📉 4. Scatter Plot (Science vs Maths)
+
+Steps:
+
+Select Scatter Chart
+Drag:
+Science → X-axis
+Maths → Y-axis
+Name → Details
+
+👉 Shows subject relationship
+
+🔹 4. Apply Filters
+
+Steps:
+
+Drag Section → Filters
+Select A / B / C
+
+👉 You can analyze one section at a time
+
+🔹 5. Create Dashboard
+
+Steps:
+
+Arrange all charts on one page
+Resize visuals
+Add title: “Student Performance Dashboard”
