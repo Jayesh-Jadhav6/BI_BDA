@@ -1,0 +1,40 @@
+Column J =F2+G2+H2+I2
+Column K =AVERAGE(F2:I2)
+
+1. Select full data
+2. Insert → Pivot Table
+
+Example 1:
+Rows → Gender  
+Values → Total (Average)
+
+Example 2:
+Rows → Section  
+Values → Total (Sum or Average)
+
+Select Pivot Table → Insert → Bar Chart
+
+
+-------------------------------------------------
+
+# Step 1: Import libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Step 2: Load dataset
+df = pd.read_csv("students.csv")
+
+# Step 3: Display data
+print(df.head())
+
+# Step 4: Basic Analysis
+print("Average Maths:", df['Maths'].mean())
+print("Max Maths:", df['Maths'].max())
+print("Min Maths:", df['Maths'].min())
+print("Total Maths:", df['Maths'].sum())
+print("Count:", df['Maths'].count())
+
+# Step 5: Add Pass/Fail column
+df['Result'] = df['Marks'].apply(lambda x: "Pass" if x >= 75 else "Fail")
+
+print(df)

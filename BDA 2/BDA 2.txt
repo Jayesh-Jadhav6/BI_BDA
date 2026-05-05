@@ -1,0 +1,331 @@
+1. Prerequisites
+
+Make sure you have:
+
+Ubuntu/Linux (VM or dual boot)
+Apache Hadoop installed
+Java installed (java -version)
+Hadoop working (jps should show NameNode, DataNode, etc.)
+
+2. Start Hadoop Services
+Bash
+start-dfs.sh
+start-yarn.sh
+jps
+
+nano mapper.py
+
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    matrix, i, j, value = line.strip().split(',')
+    i, j, value = int(i), int(j), int(value)
+
+    for k in range(2):
+        if matrix == 'A':
+            print(f"{i},{k}\tA,{j},{value}")
+        else:
+            print(f"{k},{j}\tB,{i},{value}")
+
+
+nano reducer.py
+
+#!/usr/bin/env python3
+import sys
+
+current_key = None
+values = []
+
+def compute(key, values):
+    A = {}
+    B = {}
+
+    for v in values:
+        matrix, index, val = v.split(',')
+        index, val = int(index), int(val)
+
+        if matrix == 'A':
+            A[index] = val
+        else:
+            B[index] = val
+
+    result = 0
+    for k in A:
+        if k in B:
+            result += A[k] * B[k]
+
+    print(f"{key}\t{result}")
+
+for line in sys.stdin:
+    key, value = line.strip().split('\t')
+
+    if current_key and current_key != key:
+        compute(current_key, values)
+        values = []
+
+    current_key = key
+    values.append(value)
+
+if current_key:
+    compute(current_key, values)
+
+
+Give permission
+chmod +x mapper.py reducer.py
+
+
+nano input.txt
+
+A,0,0,1
+A,0,1,2
+A,1,0,3
+A,1,1,4
+B,0,0,5
+B,0,1,6
+B,1,0,7
+B,1,1,8
+
+
+5. Put File into HDFS
+hdfs dfs -mkdir /matrix
+hdfs dfs -put input.txt /matrix
+
+6. Run MapReduce Job (Hadoop Streaming)
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming*.jar \
+-input /matrix/input.txt \
+-output /matrix/output \
+-mapper mapper.py \
+-reducer reducer.py
+
+
+View Output
+hdfs dfs -cat /matrix/output/part-00000
+
+
+
+8. Clean Output Folder (Important)
+
+Before running again:
+
+hdfs dfs -rm -r /matrix/output
+
+---------------------------------------------------------------------------------------------------
+
+
+3. Input Format (Important)
+
+We store matrices like this:
+
+A,0,0,1
+A,0,1,2
+A,1,0,3
+A,1,1,4
+B,0,0,5
+B,0,1,6
+B,1,0,7
+B,1,1,8
+
+Format:
+
+MatrixName, Row, Column, Value
+
+
+4. Mapper Code (Python)
+# mapper.py
+import sys
+
+for line in sys.stdin:
+    matrix, i, j, value = line.strip().split(',')
+
+    i = int(i)
+    j = int(j)
+    value = int(value)
+
+    # Assume matrices are 2x2 (you can generalize later)
+    for k in range(2):
+        if matrix == 'A':
+            print(f"{i},{k}\tA,{j},{value}")
+        else:
+            print(f"{k},{j}\tB,{i},{value}")
+
+
+5. Reducer Code (Python)
+# reducer.py
+import sys
+from collections import defaultdict
+
+current_key = None
+values = []
+
+def compute(key, values):
+    A = {}
+    B = {}
+
+    for v in values:
+        matrix, index, val = v.split(',')
+        index = int(index)
+        val = int(val)
+
+        if matrix == 'A':
+            A[index] = val
+        else:
+            B[index] = val
+
+    result = 0
+    for k in A:
+        if k in B:
+            result += A[k] * B[k]
+
+    print(f"{key}\t{result}")
+
+for line in sys.stdin:
+    key, value = line.strip().split('\t')
+
+    if key != current_key and current_key:
+        compute(current_key, values)
+        values = []
+
+    current_key = key
+    values.append(value)
+
+if current_key:
+    compute(current_key, values)
+
+
+6. Steps to Run on Laptop (Simple)
+
+✔ Step 1: Save files
+mapper.py
+reducer.py
+input.txt
+
+✔ Step 2: Run Locally (without Hadoop)
+cat input.txt | python mapper.py | sort | python reducer.py
+
+✔ Step 3: Output Example
+0,0    19
+0,1    22
+1,0    43
+1,1    50
+
+---------------------------------------------------------------------------------------------------
+
+
+💻 Local MapReduce (Matrix Multiplication) — Exact Steps
+📌 Step 1: Create a Folder
+
+Create a folder anywhere (Desktop recommended):
+
+matrix-mr
+
+Open terminal / command prompt inside this folder
+
+📌 Step 2: Create Input File
+
+Create a file named:
+
+input.txt
+
+Paste this exactly:
+
+A,0,0,1
+A,0,1,2
+A,1,0,3
+A,1,1,4
+B,0,0,5
+B,0,1,6
+B,1,0,7
+B,1,1,8
+📌 Step 3: Create Mapper
+
+Create file:
+
+mapper.py
+
+Paste:
+
+import sys
+
+for line in sys.stdin:
+    matrix, i, j, value = line.strip().split(',')
+
+    i = int(i)
+    j = int(j)
+    value = int(value)
+
+    for k in range(2):
+        if matrix == 'A':
+            print(f"{i},{k}\tA,{j},{value}")
+        else:
+            print(f"{k},{j}\tB,{i},{value}")
+📌 Step 4: Create Reducer
+
+Create file:
+
+reducer.py
+
+Paste:
+
+import sys
+
+current_key = None
+values = []
+
+def compute(key, values):
+    A = {}
+    B = {}
+
+    for v in values:
+        matrix, index, val = v.split(',')
+        index = int(index)
+        val = int(val)
+
+        if matrix == 'A':
+            A[index] = val
+        else:
+            B[index] = val
+
+    result = 0
+    for k in A:
+        if k in B:
+            result += A[k] * B[k]
+
+    print(f"{key}\t{result}")
+
+for line in sys.stdin:
+    key, value = line.strip().split('\t')
+
+    if key != current_key and current_key:
+        compute(current_key, values)
+        values = []
+
+    current_key = key
+    values.append(value)
+
+if current_key:
+    compute(current_key, values)
+📌 Step 5: Check Python
+
+Run:
+
+python --version
+
+👉 If not working, try:
+
+python3 --version
+📌 Step 6: Run the Program
+🟢 On Linux / Mac / WSL:
+cat input.txt | python mapper.py | sort | python reducer.py
+🟢 On Windows (CMD):
+type input.txt | python mapper.py | sort | python reducer.py
+🟢 On Windows (PowerShell):
+Get-Content input.txt | python mapper.py | sort | python reducer.py
+📌 Step 7: Output
+
+You will get:
+
+0,0    19
+0,1    22
+1,0    43
+1,1    50

@@ -1,0 +1,100 @@
+Step 1: Create Input File
+Rahul 85
+Amit 92
+Sneha 67
+Pooja 45
+
+
+Step 2: Mapper Code (mapper.py)
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    line = line.strip()
+    name, marks = line.split()
+    marks = int(marks)
+
+    # Assign grade
+    if marks >= 90:
+        grade = "A"
+    elif marks >= 75:
+        grade = "B"
+    elif marks >= 50:
+        grade = "C"
+    else:
+        grade = "Fail"
+
+    print(f"{name}\t{grade}")
+
+
+Step 3: Reducer Code (reducer.py)
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    print(line.strip())
+
+
+Step 4: Make Files Executable
+chmod +x mapper.py reducer.py
+
+
+Step 5: Run on Hadoop (Streaming)
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming*.jar \
+-input input.txt \
+-output output_dir \
+-mapper mapper.py \
+-reducer reducer.py
+
+
+---------------------------------------------------------------------------------------------------
+
+
+📂 Step 1: Create Input File
+
+Create a file named input.txt
+
+Rahul 85
+Amit 92
+Sneha 67
+Pooja 45
+🧩 Step 2: Create Mapper File
+
+Create mapper.py
+
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    line = line.strip()
+    name, marks = line.split()
+    marks = int(marks)
+
+    if marks >= 90:
+        grade = "A"
+    elif marks >= 75:
+        grade = "B"
+    elif marks >= 50:
+        grade = "C"
+    else:
+        grade = "Fail"
+
+    print(f"{name}\t{grade}")
+🔄 Step 3: Create Reducer File
+
+Create reducer.py
+
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    print(line.strip())
+⚙️ Step 4: Open Terminal in That Folder
+
+👉 Go to the folder where all files are saved
+👉 Right click → Open Terminal
+OR
+
+cd path_to_your_folder
+▶️ Step 5: Run MapReduce (IMPORTANT COMMAND)
+cat input.txt | python3 mapper.py | python3 reducer.py

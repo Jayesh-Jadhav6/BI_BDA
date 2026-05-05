@@ -1,0 +1,35 @@
+# Step 1: Import libraries
+import pandas as pd
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+# Step 2: Load dataset (replace with your file name)
+df = pd.read_csv("students.csv")   # or .xlsx → pd.read_excel()
+
+# Step 4: Apply K-Means
+kmeans = KMeans(n_clusters=3)   # you can change clusters (2 or 3)
+df['Cluster'] = kmeans.fit_predict(X)
+
+# Step 5: Print output
+print(df[['Name', 'Cluster']])
+
+
+# Step 6: Simple visualization (2 features only)
+plt.scatter(df['Science'], df['Maths'], c=df['Cluster'])
+plt.xlabel("Science Marks")
+plt.ylabel("Maths Marks")
+plt.title("Student Clustering")
+plt.show()
+
+import seaborn as sns
+
+sns.pairplot(df, hue='Cluster',
+             vars=['Science', 'English', 'History', 'Maths'])
+plt.show()
+
+import seaborn as sns
+
+sns.heatmap(df[['Science','English','History','Maths']].corr(),
+            annot=True)
+plt.title("Correlation Heatmap")
+plt.show()

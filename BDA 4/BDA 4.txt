@@ -1,0 +1,118 @@
+MongoDB Installation and CRUD Operations
+1. Installation of MongoDB (Simple Steps)
+Go to official website:
+👉 https://www.mongodb.com/try/download/community
+Download MongoDB Community Server
+Run the installer
+→ Choose Complete Setup
+Install MongoDB Compass (GUI tool)
+Finish installation
+Open Command Prompt / Terminal
+Start MongoDB shell:
+
+mongosh
+
+
+2. Database Creation
+use collegeDB
+
+3. Collection Creation
+db.createCollection("students")
+
+4
+
+4.1 Create (Insert Data)
+Insert One Document
+db.students.insertOne({
+  name: "Ravi",
+  age: 20,
+  marks: 85
+})
+Insert Multiple Documents
+db.students.insertMany([
+  {name: "Amit", age: 21, marks: 90},
+  {name: "Neha", age: 19, marks: 75}
+])
+
+4.2 Read (Fetch Data)
+Display All Data
+db.students.find()
+Filter Data (marks > 80)
+db.students.find({ marks: { $gt: 80 } })
+
+4.3 Update Data
+Update One Document
+db.students.updateOne(
+  { name: "Ravi" },
+  { $set: { marks: 88 } }
+)
+Update Multiple Documents
+db.students.updateMany(
+  {},
+  { $set: { status: "active" } }
+)
+
+4.4 Delete Data
+Delete One Document
+db.students.deleteOne({ name: "Amit" })
+Delete Multiple Documents
+db.students.deleteMany({ marks: { $lt: 50 } })
+
+
+
+
+
+2. To View Data (IMPORTANT)
+
+👉 You must use:
+
+db.students.find()
+
+✔ This prints all documents in the collection
+
+3. Better Readable Output
+db.students.find().pretty()
+
+
+
+
+
+✅ Fix: “mongosh not recognized”
+Step 1: Check if MongoDB is installed
+
+Go to this folder:
+
+C:\Program Files\MongoDB\Server\
+
+👉 Open the version folder (like 7.0 or 6.0)
+👉 Then go to:
+
+bin
+
+✔ You should see files like:
+
+mongod.exe
+mongosh.exe
+Step 2: If mongosh.exe is present → Add to PATH
+Copy this path:
+
+Example:
+
+C:\Program Files\MongoDB\Server\7.0\bin
+Add to Environment Variables:
+Press Windows + S → search Environment Variables
+Click Edit the system environment variables
+Click Environment Variables
+Under System Variables → Path → Edit
+Click New
+Paste the path
+Click OK → OK → OK
+Step 3: Restart Terminal
+
+Close PowerShell / CMD and open again
+
+Then run:
+
+mongosh
+
+✔ Displays data in clean format (good for exams)

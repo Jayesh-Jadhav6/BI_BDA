@@ -1,0 +1,35 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+df = pd.read_csv("students.csv")
+print(df.head())
+
+df['Average'] = (df['Science'] + df['English'] + df['History'] + df['Maths']) / 4
+
+df['Result'] = df['Average'].apply(lambda x: 'Pass' if x >= 40 else 'Fail')
+
+print(df[['Science','English','History','Maths','Average','Result']])
+
+df['Gender'] = df['Gender'].map({'Male': 0, 'Female': 1})
+df['Section'] = df['Section'].map({'A': 0, 'B': 1, 'C': 2})
+
+X = df[['Gender','Age','Section','Science','English','History','Maths']]
+y = df['Result']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+model = DecisionTreeClassifier()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+print("Predictions:", y_pred)
+
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+
+new_student = [[1, 14, 0, 50, 60, 70, 80]]  
+# Female, Age 14, Section A, marks
+
+result = model.predict(new_student)
+print("Predicted Result:", result)

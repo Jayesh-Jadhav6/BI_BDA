@@ -1,0 +1,114 @@
+Step 1: Create Mapper (mapper.py)
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    words = line.strip().split()
+    
+    for word in words:
+        print(f"{word.lower()}\t1")
+
+
+Step 2: Create Reducer (reducer.py)
+#!/usr/bin/env python3
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    word, count = line.strip().split("\t")
+    count = int(count)
+
+    if current_word == word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+# last word output
+if current_word:
+    print(f"{current_word}\t{current_count}")
+
+
+Step 3: Make Files Executable
+chmod +x mapper.py
+chmod +x reducer.py
+
+
+Step 4: Run Using Hadoop Streaming
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming*.jar \
+-input input.txt \
+-output output_folder \
+-mapper mapper.py \
+-reducer reducer.py
+
+
+Step 5: View Output
+hadoop fs -cat output_folder/part-00000
+
+
+
+Sample Input
+Hello world
+Hello Hadoop
+
+Output
+hadoop 1
+hello 2
+world 1
+
+
+
+----------------------------------------------------------------------------------------------
+
+
+✅ Method 1: Run MapReduce Locally (Easiest 🔥)
+
+This simulates Hadoop using Linux pipes.
+
+📌 Step 1: Create files
+mapper.py
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    words = line.strip().split()
+    for word in words:
+        print(f"{word.lower()}\t1")
+reducer.py
+#!/usr/bin/env python3
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    word, count = line.strip().split("\t")
+    count = int(count)
+
+    if current_word == word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+if current_word:
+    print(f"{current_word}\t{current_count}")
+📌 Step 2: Create input file
+nano input.txt
+
+Add:
+
+Hello world
+Hello Hadoop
+📌 Step 3: Run command
+cat input.txt | python mapper.py | sort | python reducer.py
+✅ Output
+hadoop 1
+hello 2
+world 1
